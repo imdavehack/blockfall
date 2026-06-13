@@ -2,3 +2,11 @@
 xcuserdata/
 DerivedData/
 *.xcuserstate
+
+# Build / distribution artifacts
+build/
+*.xcarchive
+*.ipa
+
+# Local-only files (never published) — e.g. upload scripts holding API key IDs
+*.local.*
