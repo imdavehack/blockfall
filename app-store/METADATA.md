@@ -6,18 +6,18 @@ Everything below is ready to paste into App Store Connect. Character limits are 
 
 ## App name (max 30)
 ```
-Blockfall
+Blockfall Puzzle
 ```
-> If "Blockfall" is taken when you create the app record, use one of these (the name shown on the store can differ from the bundle ID):
+> Bare "Blockfall" was already taken on the App Store, so the store title is "Blockfall Puzzle" (independent of the bundle ID and of the home-screen name, which stays "Blockfall"). Other options that were on the table:
 > - `Blockfall: Block Puzzle`
 > - `Blockfall — Block Drop`
 
 ## Subtitle (max 30)
 ```
-Block puzzle — no ads, ever
+No ads, ever — family fun
 ```
-Alternates:
-- `Family block puzzle, no ads` (27)
+(Doesn't repeat "block puzzle" now that it's in the title.) Alternates:
+- `Cozy, ad-free, all ages` (23)
 - `Drop blocks. No ads. Ever.` (26)
 
 ## Promotional text (max 170 — editable anytime, no review)

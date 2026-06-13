@@ -100,6 +100,23 @@ p { color: var(--text); }
 .feature h3 { margin: 0 0 6px; font-size: 17px; }
 .feature p { margin: 0; color: var(--muted); font-size: 15px; }
 
+/* Screenshot strip */
+.shots {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 8px 0 8px;
+}
+.shots img {
+  width: 180px;
+  max-width: 42%;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+}
+@media (max-width: 480px) { .shots img { width: 150px; } }
+
 /* Doc pages */
 .doc { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 30px 28px; margin-top: 30px; }
 .doc h2:first-child { margin-top: 0; }

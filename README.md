@@ -6,6 +6,17 @@ A calm, ad-free block-puzzle game for iOS — open source.
 
 **Links:** [Website](https://imdavehack.github.io/blockfall/) · [Privacy Policy](https://imdavehack.github.io/blockfall/privacy.html) · [Support](https://imdavehack.github.io/blockfall/support.html)
 
+[![Download on the App Store](https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg)](https://apps.apple.com/app/id6779959077)
+
+<sub>App Store link activates once Apple approves the build.</sub>
+
+<p align="center">
+  <img src="docs/screenshots/01-bomb-blitz.png" width="23%" alt="Bomb Blitz mode">
+  <img src="docs/screenshots/02-five-modes.png" width="23%" alt="Five game modes">
+  <img src="docs/screenshots/03-tournament.png" width="23%" alt="Pass-and-play tournament">
+  <img src="docs/screenshots/04-profiles.png" width="23%" alt="Player profiles">
+</p>
+
 A block-puzzle game for iOS. Drag pieces from the tray onto the 8x8 board; complete rows or columns to clear them. Clearing multiple lines at once scores more, and consecutive clearing moves build a streak multiplier. The run ends when none of the remaining pieces fit.
 
 Modes: Classic, Time Attack, Daily Challenge, Puzzle, and Bomb Blitz. A pass-and-play **Tournament** mode lets a group take turns on one device — pick the players, choose a game (defaults to Time Attack with a configurable round time), and the highest score wins.
