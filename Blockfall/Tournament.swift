@@ -26,6 +26,8 @@ final class Tournament: Identifiable {
 
     /// Whose turn it is.
     private(set) var index = 0
+    /// Which pass through the lineup we're on (1-based). Scores accumulate across rounds.
+    private(set) var round = 1
     private(set) var scores: [UUID: Int] = [:]
     /// The score the player who just finished posted — shown on the next handoff.
     private(set) var lastScore: Int?
@@ -41,7 +43,7 @@ final class Tournament: Identifiable {
     }
 
     var current: Player { participants[min(index, participants.count - 1)] }
-    var roundLabel: String { "Round \(index + 1) of \(participants.count)" }
+    var roundLabel: String { "Round \(round) · Turn \(index + 1)/\(participants.count)" }
 
     /// Players ranked high-to-low, ties broken by play order.
     var standings: [(player: Player, score: Int)] {
@@ -60,7 +62,7 @@ final class Tournament: Identifiable {
     /// or to the results once everyone has played.
     func finishRound(score: Int) {
         let finisher = current
-        scores[finisher.id] = score
+        scores[finisher.id, default: 0] += score
         lastScore = score
         lastPlayer = finisher
         if index + 1 < participants.count {
@@ -71,8 +73,18 @@ final class Tournament: Identifiable {
         }
     }
 
-    /// Start the same lineup over (the "Rematch" button on the results screen).
+    /// Play another round with the same lineup, carrying every score forward.
+    func nextRound() {
+        round += 1
+        index = 0
+        lastScore = nil
+        lastPlayer = nil
+        phase = .handoff
+    }
+
+    /// Start a brand-new tournament with the same lineup — scores back to zero.
     func reset() {
+        round = 1
         index = 0
         scores = [:]
         lastScore = nil

@@ -126,7 +126,35 @@ struct GameView: View {
 
                 Spacer()
 
-                statusChips
+                VStack(alignment: .trailing, spacing: 8) {
+                    if game.mode.timeLimit != nil {
+                        timerBlock
+                    }
+                    statusChips
+                }
+            }
+        }
+    }
+
+    /// A large, prominent clock for timed modes — mirrors the score, and turns
+    /// coral and pulses once ten seconds or fewer remain.
+    private var timerBlock: some View {
+        let low = game.timeRemaining <= 10
+        let color = low ? Theme.color(for: .coral) : Color.white
+        return VStack(alignment: .trailing, spacing: 1) {
+            Text("TIME")
+                .font(.caption.weight(.semibold))
+                .kerning(1.4)
+                .foregroundStyle(.secondary)
+            TimelineView(.animation(paused: !low)) { context in
+                let t = context.date.timeIntervalSinceReferenceDate
+                let pulse = low ? 0.5 + 0.5 * sin(t * 8) : 0
+                Text(timeString(game.timeRemaining))
+                    .font(.system(size: 40, weight: .black, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(color)
+                    .scaleEffect(1 + 0.05 * pulse)
+                    .shadow(color: color.opacity(0.7 * pulse), radius: 10 * pulse)
             }
         }
     }
@@ -245,17 +273,6 @@ struct GameView: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(Theme.color(for: .amber).opacity(0.15)))
-                }
-
-                if game.mode.timeLimit != nil {
-                    let low = game.timeRemaining <= 10
-                    Label(timeString(game.timeRemaining), systemImage: "timer")
-                        .font(.system(.subheadline, design: .rounded).weight(.bold))
-                        .foregroundStyle(low ? Theme.color(for: .coral) : .white)
-                        .contentTransition(.numericText(value: Double(game.timeRemaining)))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill((low ? Theme.color(for: .coral) : Color.white).opacity(0.12)))
                 }
 
                 if game.mode == .bombBlitz, let low = game.lowestBombCountdown {

@@ -20,6 +20,18 @@ enum Haptics {
         lineReadyGenerator.impactOccurred(intensity: 0.55)
     }
 
+    /// A firm warning when the clock drops to ten seconds left.
+    static func timeWarning() {
+        guard Settings.hapticsEnabled else { return }
+        notifyGenerator.notificationOccurred(.warning)
+    }
+
+    /// A light tick for each of the final few seconds.
+    static func timeTick() {
+        guard Settings.hapticsEnabled else { return }
+        pickUpGenerator.impactOccurred(intensity: 0.6)
+    }
+
     static func place() {
         guard Settings.hapticsEnabled else { return }
         placeGenerator.impactOccurred()

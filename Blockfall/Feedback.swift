@@ -13,6 +13,16 @@ enum Feedback {
         Haptics.lineReady()
     }
 
+    /// A firm cue the instant the clock drops to ten seconds remaining.
+    static func timeWarning() {
+        Haptics.timeWarning()
+    }
+
+    /// A light tick for each of the final few seconds on the clock.
+    static func timeTick() {
+        Haptics.timeTick()
+    }
+
     static func place() {
         Haptics.place()
         SoundPlayer.shared.play(.place)

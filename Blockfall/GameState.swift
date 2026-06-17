@@ -428,6 +428,11 @@ final class GameState {
                 guard let self, !Task.isCancelled, !self.isGameOver else { return }
                 if self.timeRemaining > 0 {
                     self.timeRemaining -= 1
+                    if self.timeRemaining == 10 {
+                        Feedback.timeWarning()
+                    } else if (1...3).contains(self.timeRemaining) {
+                        Feedback.timeTick()
+                    }
                     self.save()
                 }
                 if self.timeRemaining <= 0 {

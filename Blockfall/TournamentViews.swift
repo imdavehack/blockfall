@@ -44,6 +44,7 @@ struct TournamentContainerView: View {
             case .results:
                 TournamentResultsView(
                     tournament: tournament,
+                    onAnotherRound: { withAnimation(.spring(duration: 0.35)) { tournament.nextRound() } },
                     onRematch: { withAnimation(.spring(duration: 0.35)) { tournament.reset() } },
                     onDone: onExit
                 )
@@ -376,15 +377,21 @@ struct TournamentHandoffView: View {
 /// Final standings with the winner crowned, plus Rematch / Done.
 struct TournamentResultsView: View {
     let tournament: Tournament
+    let onAnotherRound: () -> Void
     let onRematch: () -> Void
     let onDone: () -> Void
 
     var body: some View {
         VStack(spacing: 20) {
-            Text("Results")
-                .font(.system(size: 30, weight: .black, design: .rounded))
-                .foregroundStyle(.white)
-                .padding(.top, 28)
+            VStack(spacing: 4) {
+                Text("Results")
+                    .font(.system(size: 30, weight: .black, design: .rounded))
+                    .foregroundStyle(.white)
+                Text(tournament.round == 1 ? "Round 1 complete" : "\(tournament.round) rounds played")
+                    .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.top, 28)
 
             if let winner = tournament.winner {
                 VStack(spacing: 8) {
@@ -410,26 +417,38 @@ struct TournamentResultsView: View {
                 .padding(.horizontal, 24)
             }
 
-            HStack(spacing: 12) {
-                Button { onDone() } label: {
-                    Label("Home", systemImage: "house.fill")
-                        .font(.system(.headline, design: .rounded).weight(.bold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+            VStack(spacing: 12) {
+                HStack(spacing: 12) {
+                    Button { onDone() } label: {
+                        Label("Home", systemImage: "house.fill")
+                            .font(.system(.headline, design: .rounded).weight(.bold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                    }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .tint(.white)
+
+                    Button {
+                        Feedback.pickUp()
+                        onAnotherRound()
+                    } label: {
+                        Label("Another Round", systemImage: "arrow.right.circle.fill")
+                            .font(.system(.headline, design: .rounded).weight(.bold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                    .tint(Theme.color(for: .mint))
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .tint(.white)
 
                 Button { onRematch() } label: {
-                    Label("Rematch", systemImage: "arrow.counterclockwise")
-                        .font(.system(.headline, design: .rounded).weight(.bold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                    Text("New tournament · reset scores")
+                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
-                .tint(Theme.color(for: .mint))
+                .padding(.top, 2)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 28)
