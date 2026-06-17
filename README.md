@@ -1,14 +1,14 @@
-# Blockfall Puzzle
+# Octofill
 
-A calm, ad-free block-puzzle game for iOS — open source. (Shown as **Blockfall** on your home screen; **Blockfall Puzzle** on the App Store.)
+A calm, ad-free block-puzzle game for iOS, open source. Published on the App Store as **Octofill**. (The Xcode project and this repo keep their original **Blockfall** codename, so all the file paths below say `Blockfall`.)
 
-> I built Blockfall because I love a casual drop of blocks with my daughters, but every free game we tried was riddled with ads. So I made the one I wanted: fun with or without kids, no ads, no tracking, and no internet required. The code is here so anyone can verify that promise.
+> I built Octofill because I love a casual drop of blocks with my daughters, but every free game we tried was riddled with ads. So I made the one I wanted: fun with or without kids, no ads, no tracking, and no internet required. The code is here so anyone can verify that promise.
 
 **Links:** [Website](https://imdavehack.github.io/blockfall/) · [Privacy Policy](https://imdavehack.github.io/blockfall/privacy.html) · [Support](https://imdavehack.github.io/blockfall/support.html)
 
-[![Download on the App Store](https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg)](https://apps.apple.com/us/app/blockfall-puzzle/id6779959077)
+[![Download on the App Store](https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg)](https://apps.apple.com/app/id6779959077)
 
-> **📱 Pending App Store review.** [Blockfall Puzzle](https://apps.apple.com/us/app/blockfall-puzzle/id6779959077) has been submitted and is awaiting approval — the link above goes live the moment it's approved. **Can't wait?** Build and self-install it today: run it in the [iOS Simulator](#run-in-the-simulator), or [put it on your own iPhone](#no-paid-membership) straight from Xcode (a free Apple ID works).
+> **📱 Pending App Store review.** [Octofill](https://apps.apple.com/app/id6779959077) has been submitted and is awaiting approval; the link above goes live the moment it's approved. **Can't wait?** Build and self-install it today: run it in the [iOS Simulator](#run-in-the-simulator), or [put it on your own iPhone](#no-paid-membership) straight from Xcode (a free Apple ID works).
 
 <p align="center">
   <img src="docs/screenshots/01-bomb-blitz.png" width="23%" alt="Bomb Blitz mode">
@@ -74,4 +74,4 @@ Issues and pull requests are welcome — open one on the [issue tracker](https:/
 
 ## License
 
-[MIT](LICENSE) © 2026 Still Waters. The name "Blockfall", the app icon, and the App Store listing are not covered by the licence — please ship your own fork under a different name and icon.
+[MIT](LICENSE) © 2026 Still Waters. The app name "Octofill" (and the "Blockfall" codename), the app icon, and the App Store listing are not covered by the licence; please ship your own fork under a different name and icon.
