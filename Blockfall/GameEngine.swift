@@ -119,6 +119,8 @@ struct Board: Codable, Equatable {
         cells = Array(repeating: nil, count: Self.size * Self.size)
     }
 
+    var isEmpty: Bool { cells.allSatisfy { $0 == nil } }
+
     static func contains(_ point: GridPoint) -> Bool {
         point.r >= 0 && point.r < size && point.c >= 0 && point.c < size
     }
@@ -188,11 +190,17 @@ struct Board: Codable, Equatable {
 // MARK: - Scoring
 
 enum Scoring {
-    /// One point per block placed, plus an escalating bonus for simultaneous
-    /// line clears (10/30/60/100...), multiplied by the current clear streak.
+    /// Everything is scaled up so the numbers feel big and roll fast.
+    static let scale = 25
+    /// Flat bonus for sweeping the board completely empty.
+    static let boardClearBonus = 5_000
+
+    /// `scale` points per block placed, plus an escalating bonus for
+    /// simultaneous line clears (250/750/1500/2500...), multiplied by the
+    /// current clear streak.
     static func points(blocksPlaced: Int, linesCleared: Int, streak: Int) -> Int {
-        guard linesCleared > 0 else { return blocksPlaced }
-        let lineBonus = 10 * linesCleared * (linesCleared + 1) / 2
-        return blocksPlaced + lineBonus * max(1, streak)
+        guard linesCleared > 0 else { return scale * blocksPlaced }
+        let lineBonus = 10 * scale * linesCleared * (linesCleared + 1) / 2
+        return scale * blocksPlaced + lineBonus * max(1, streak)
     }
 }

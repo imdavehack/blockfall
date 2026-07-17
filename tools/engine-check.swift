@@ -50,11 +50,11 @@ for r in 0..<8 {
 check(board.hasAnyPlacement(for: piece([(0, 0)])), "single block fits in last gap")
 check(!board.hasAnyPlacement(for: piece([(0, 0), (0, 1)])), "domino cannot fit in single gap")
 
-// Scoring
-check(Scoring.points(blocksPlaced: 4, linesCleared: 0, streak: 0) == 4, "no clear scores block count")
-check(Scoring.points(blocksPlaced: 3, linesCleared: 1, streak: 1) == 13, "single clear adds 10")
-check(Scoring.points(blocksPlaced: 5, linesCleared: 2, streak: 1) == 35, "double clear adds 30")
-check(Scoring.points(blocksPlaced: 3, linesCleared: 1, streak: 3) == 33, "streak multiplies line bonus")
+// Scoring (all values ×25 scale)
+check(Scoring.points(blocksPlaced: 4, linesCleared: 0, streak: 0) == 100, "no clear scores scaled block count")
+check(Scoring.points(blocksPlaced: 3, linesCleared: 1, streak: 1) == 325, "single clear adds 250")
+check(Scoring.points(blocksPlaced: 5, linesCleared: 2, streak: 1) == 875, "double clear adds 750")
+check(Scoring.points(blocksPlaced: 3, linesCleared: 1, streak: 3) == 825, "streak multiplies line bonus")
 
 // Shape catalogue integrity: normalised, within 5x5, no duplicate cells
 for (i, entry) in ShapeCatalog.entries.enumerated() {

@@ -34,6 +34,12 @@ enum Feedback {
         SoundPlayer.shared.play(SoundPlayer.shared.clearClip(for: lines))
     }
 
+    /// The board was swept completely empty — the biggest moment in the game.
+    static func boardClear() {
+        Haptics.lineClear(4)
+        SoundPlayer.shared.play(.clear4)
+    }
+
     static func puzzleWin() {
         Haptics.lineClear(4)
         SoundPlayer.shared.play(.clear4)

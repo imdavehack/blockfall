@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 struct GameView: View {
     let players: PlayerStore
@@ -56,7 +57,9 @@ struct GameView: View {
             let cell = (boardSide - 7 * Self.gridGap) / CGFloat(Board.size)
 
             ZStack {
-                Theme.background.ignoresSafeArea()
+                game.theme.background
+                    .ignoresSafeArea()
+                    .animation(.easeInOut(duration: 0.9), value: game.themeIndex)
 
                 VStack(spacing: 0) {
                     header
@@ -75,7 +78,19 @@ struct GameView: View {
                 }
 
                 dragPreview(cell: cell)
+                clearBurstView(cell: cell)
                 scorePopView
+                comboBannerView
+
+                if game.mode.timeLimit != nil, game.timeRemaining <= 10, !game.isGameOver {
+                    PanicVignette()
+                }
+
+                if let event = game.boardClearEvent {
+                    BoardClearCelebration(themeName: event.themeName, charm: event.charm)
+                        .id(event.id)
+                        .transition(.opacity)
+                }
 
                 if game.isGameOver, tournament == nil {
                     if game.mode == .puzzle {
@@ -89,6 +104,12 @@ struct GameView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
             .coordinateSpace(name: "game")
+        }
+        .environment(\.tileTheme, game.theme)
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+            .receive(on: DispatchQueue.main)) { _ in
+            // Follow the Settings theme picker while a game is on screen.
+            game.reloadThemeIndex()
         }
         .preferredColorScheme(.dark)
         .onChange(of: game.isGameOver) { _, isOver in
@@ -112,51 +133,59 @@ struct GameView: View {
                 soloTopRow
             }
 
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("SCORE")
-                        .font(.caption.weight(.semibold))
-                        .kerning(1.4)
-                        .foregroundStyle(.secondary)
-                    Text("\(game.score)")
-                        .font(.system(size: 40, weight: .black, design: .rounded))
-                        .foregroundStyle(.white)
-                        .contentTransition(.numericText(value: Double(game.score)))
-                }
+            ZStack {
+                heroScore
 
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 8) {
-                    if game.mode.timeLimit != nil {
-                        timerBlock
+                if game.mode.timeLimit != nil {
+                    HStack {
+                        Spacer()
+                        TimerRing(
+                            remaining: game.timeRemaining,
+                            total: game.timeLimitTotal ?? 90,
+                            ink: game.theme.ink
+                        )
                     }
-                    statusChips
                 }
             }
+
+            statusChips
         }
     }
 
-    /// A large, prominent clock for timed modes — mirrors the score, and turns
-    /// coral and pulses once ten seconds or fewer remain.
-    private var timerBlock: some View {
-        let low = game.timeRemaining <= 10
-        let color = low ? Theme.color(for: .coral) : Color.white
-        return VStack(alignment: .trailing, spacing: 1) {
-            Text("TIME")
-                .font(.caption.weight(.semibold))
-                .kerning(1.4)
-                .foregroundStyle(.secondary)
-            TimelineView(.animation(paused: !low)) { context in
-                let t = context.date.timeIntervalSinceReferenceDate
-                let pulse = low ? 0.5 + 0.5 * sin(t * 8) : 0
-                Text(timeString(game.timeRemaining))
-                    .font(.system(size: 40, weight: .black, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(color)
-                    .scaleEffect(1 + 0.05 * pulse)
-                    .shadow(color: color.opacity(0.7 * pulse), radius: 10 * pulse)
+    /// The score front and centre. The theme charm stays hidden during quiet
+    /// play and bursts in behind the number when points land — bigger for
+    /// bigger plays, glowing in the theme's own colors.
+    private var heroScore: some View {
+        let pop = game.scorePop
+        let celebrating = pop != nil || game.boardClearEvent != nil
+        // A line clear pops harder than a plain placement; combos harder still.
+        let punch: CGFloat = {
+            guard let pop else { return game.boardClearEvent != nil ? 1.45 : 1 }
+            return 1 + 0.12 * CGFloat(min(pop.lines, 4)) + 0.05 * CGFloat(min(pop.streak, 5))
+        }()
+        let glow = game.theme.particles.first ?? .white
+
+        return ZStack {
+            if celebrating {
+                Text(game.theme.charm)
+                    .font(.system(size: 56))
+                    .scaleEffect(punch)
+                    .shadow(color: glow.opacity(0.85), radius: 18)
+                    .transition(.scale(scale: 0.2).combined(with: .opacity))
             }
+
+            Text("\(game.score)")
+                .font(.system(size: 54, weight: .black, design: .rounded))
+                .foregroundStyle(game.theme.ink)
+                .shadow(color: game.theme.light ? .white.opacity(0.6) : .black.opacity(0.35), radius: 3, y: 2)
+                .contentTransition(.numericText(value: Double(game.score)))
+                .animation(.easeOut(duration: 0.7), value: game.score)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         }
+        .animation(.spring(duration: 0.4, bounce: 0.55), value: celebrating)
+        .animation(.spring(duration: 0.3, bounce: 0.5), value: pop?.id)
+        .frame(maxWidth: .infinity)
     }
 
     private var soloTopRow: some View {
@@ -178,11 +207,11 @@ struct GameView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(player.name)
                     .font(.system(.subheadline, design: .rounded).weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(game.theme.ink)
                     .lineLimit(1)
                 Text(ctx.roundLabel)
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(game.theme.inkSecondary)
             }
             Spacer()
             Button {
@@ -190,9 +219,9 @@ struct GameView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(game.theme.inkSecondary)
                     .padding(10)
-                    .background(Circle().fill(.white.opacity(0.08)))
+                    .background(Circle().fill(game.theme.ink.opacity(0.1)))
             }
             .confirmationDialog("End the tournament?", isPresented: $showQuitTournamentConfirm, titleVisibility: .visible) {
                 Button("End Tournament", role: .destructive) { ctx.onQuit() }
@@ -218,10 +247,10 @@ struct GameView: View {
                     .foregroundStyle(.secondary)
             }
             .font(.system(.subheadline, design: .rounded).weight(.bold))
-            .foregroundStyle(.white)
+            .foregroundStyle(game.theme.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(Capsule().fill(.white.opacity(0.08)))
+            .background(Capsule().fill(game.theme.ink.opacity(0.1)))
         }
     }
 
@@ -241,9 +270,9 @@ struct GameView: View {
         } label: {
             Image(systemName: "arrow.counterclockwise")
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(game.theme.inkSecondary)
                 .padding(10)
-                .background(Circle().fill(.white.opacity(0.08)))
+                .background(Circle().fill(game.theme.ink.opacity(0.1)))
         }
         .confirmationDialog("Start a new game?", isPresented: $showNewGameConfirm, titleVisibility: .visible) {
             Button("New Game", role: .destructive) {
@@ -310,10 +339,6 @@ struct GameView: View {
         game.mode == .puzzle ? "Puzzle · L\(game.puzzleLevelIndex + 1)" : game.mode.title
     }
 
-    private func timeString(_ seconds: Int) -> String {
-        String(format: "%d:%02d", seconds / 60, seconds % 60)
-    }
-
     // MARK: - Board
 
     private func boardView(cell: CGFloat) -> some View {
@@ -328,6 +353,7 @@ struct GameView: View {
             }
         }
         .overlay { lineClearHighlight(cell: cell, ghost: ghost) }
+        .overlay { facesOverlay(cell: cell) }
         .onGeometryChange(for: CGRect.self) { proxy in
             proxy.frame(in: .named("game"))
         } action: { newValue in
@@ -336,15 +362,40 @@ struct GameView: View {
         .padding(10)
         .background(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Theme.boardSurface)
+                .fill(game.theme.boardSurface)
         )
+        .overlay {
+            if game.streak >= 2 {
+                RainbowBorder(cornerRadius: 24)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.3), value: game.streak >= 2)
+    }
+
+    /// Kawaii faces over any isolated squares, in grid-local coordinates.
+    @ViewBuilder
+    private func facesOverlay(cell: CGFloat) -> some View {
+        let p = pitch(cell)
+        ZStack(alignment: .topLeading) {
+            ForEach(game.faces) { spot in
+                let side = CGFloat(spot.size) * p - Self.gridGap
+                KawaiiFaceView(variety: spot.variety, size: side)
+                    .frame(width: side, height: side)
+                    .position(x: CGFloat(spot.origin.c) * p + side / 2,
+                              y: CGFloat(spot.origin.r) * p + side / 2)
+                    .transition(.scale(scale: 0.4).combined(with: .opacity))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .allowsHitTesting(false)
     }
 
     @ViewBuilder
     private func boardCell(_ point: GridPoint, cell: CGFloat, ghost: Ghost?) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: cell * 0.18, style: .continuous)
-                .fill(Theme.boardWell)
+                .fill(game.theme.boardWell)
 
             if let countdown = game.bombs[point] {
                 BombCell(countdown: countdown, size: cell)
@@ -524,6 +575,37 @@ struct GameView: View {
               game.board.canPlace(piece, at: origin) else { return false }
         let (rows, cols) = game.board.linesCompleted(byPlacing: piece, at: origin)
         return !rows.isEmpty || !cols.isEmpty
+    }
+
+    // MARK: - Clear celebrations
+
+    /// Tile debris flung from the cells of the latest line clear, positioned
+    /// over the board via the captured grid frame.
+    @ViewBuilder
+    private func clearBurstView(cell: CGFloat) -> some View {
+        if let burst = game.clearBurst, boardFrame.width > 0 {
+            ClearBurstView(
+                cells: Array(burst.cells),
+                colors: game.theme.particles,
+                cellSize: cell,
+                pitch: pitch(cell),
+                origin: boardFrame.origin
+            )
+            .id(burst.id)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+        }
+    }
+
+    /// A "Combo N" splash over the board once a clear streak is rolling.
+    @ViewBuilder
+    private var comboBannerView: some View {
+        if let pop = game.scorePop, pop.streak >= 2, boardFrame.width > 0 {
+            ComboBanner(streak: pop.streak)
+                .id(pop.id)
+                .position(x: boardFrame.midX, y: boardFrame.minY + boardFrame.height * 0.32)
+                .transition(.opacity)
+        }
     }
 
     // MARK: - Score pop

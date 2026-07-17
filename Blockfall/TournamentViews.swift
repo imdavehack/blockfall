@@ -287,10 +287,20 @@ struct TournamentSetupView: View {
 
 /// "Pass the device" between turns. Shows the previous score (if any) and who's
 /// up next, gated behind a Ready tap so a player can't peek at someone's board.
+///
+/// After a finished turn the Ready button locks for a few seconds — the round
+/// often ends while someone is still tapping furiously, and without the pause
+/// it was too easy to start the next player's game by accident.
 struct TournamentHandoffView: View {
     let tournament: Tournament
     let onReady: () -> Void
     let onQuit: () -> Void
+
+    private static let lockSeconds = 4
+
+    /// Seconds left before Ready unlocks. The first handoff of a tournament
+    /// (no previous score on screen) starts unlocked.
+    @State private var lockRemaining = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -348,19 +358,40 @@ struct TournamentHandoffView: View {
             Spacer()
 
             Button {
+                guard lockRemaining == 0 else { return }
                 Feedback.pickUp()
                 onReady()
             } label: {
-                Text("I'm Ready")
-                    .font(.system(.title3, design: .rounded).weight(.bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                HStack(spacing: 8) {
+                    if lockRemaining > 0 {
+                        Image(systemName: "hand.raised.fill")
+                        Text("Pass the phone… \(lockRemaining)")
+                            .contentTransition(.numericText(countsDown: true))
+                    } else {
+                        Text("I'm Ready")
+                    }
+                }
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
-            .tint(Theme.color(for: tournament.current.color))
+            .tint(lockRemaining > 0 ? .gray : Theme.color(for: tournament.current.color))
+            .disabled(lockRemaining > 0)
+            .animation(.spring(duration: 0.35, bounce: 0.4), value: lockRemaining)
             .padding(.horizontal, 24)
             .padding(.bottom, 32)
+        }
+        .task {
+            // Lock only when a turn just ended; the opening handoff is free.
+            guard tournament.lastScore != nil else { return }
+            lockRemaining = Self.lockSeconds
+            while lockRemaining > 0 {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                lockRemaining -= 1
+            }
         }
     }
 

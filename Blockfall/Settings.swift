@@ -5,6 +5,9 @@ import Foundation
 enum SettingsKey {
     static let haptics = "blockfall.settings.haptics"
     static let sound = "blockfall.settings.sound"
+    /// The active tile theme. Board clears advance it; Settings can jump to
+    /// any theme directly. Shared with `GameState`.
+    static let themeIndex = "octofill.theme.index"
 }
 
 enum Settings {

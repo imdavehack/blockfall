@@ -17,27 +17,15 @@ enum Theme {
     }
 }
 
-/// A single glossy block. Used on the board, in the tray, and in the drag preview.
+/// A single block, drawn in the active tile theme. Used on the board, in the
+/// tray, and in the drag preview.
 struct BlockCell: View {
     let color: BlockColor
     let size: CGFloat
+    @Environment(\.tileTheme) private var theme
 
     var body: some View {
-        let base = Theme.color(for: color)
-        RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
-            .fill(
-                LinearGradient(
-                    colors: [base.opacity(1.0), base.opacity(0.72)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
-                    .strokeBorder(.white.opacity(0.28), lineWidth: max(1, size * 0.05))
-                    .blendMode(.plusLighter)
-            )
-            .frame(width: size, height: size)
+        theme.tile(color, size)
     }
 }
 

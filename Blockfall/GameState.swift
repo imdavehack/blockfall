@@ -60,7 +60,50 @@ final class GameState {
         let id: UUID
         let points: Int
         let lines: Int
+        let streak: Int
     }
+
+    // MARK: - Theme progression
+    //
+    // Every board clear rotates to the next tile theme. The index is global
+    // (shared across players and modes) so the game keeps evolving.
+
+    private(set) var themeIndex = UserDefaults.standard.integer(forKey: SettingsKey.themeIndex)
+    var theme: TileTheme { ThemeCatalog.theme(at: themeIndex) }
+
+    /// Re-read the theme after Settings changes it (the picker writes straight
+    /// to UserDefaults; the running game follows along).
+    func reloadThemeIndex() {
+        let stored = UserDefaults.standard.integer(forKey: SettingsKey.themeIndex)
+        guard stored != themeIndex else { return }
+        withAnimation(.easeInOut(duration: 0.6)) { themeIndex = stored }
+    }
+
+    /// Fires the full-screen celebration when the board is swept empty.
+    struct BoardClearEvent: Identifiable, Equatable {
+        let id: UUID
+        let themeName: String
+        let charm: String
+    }
+    private(set) var boardClearEvent: BoardClearEvent?
+    private var boardClearTask: Task<Void, Never>?
+
+    /// Debris flung from the cells of the most recent line clear.
+    struct ClearBurst: Identifiable, Equatable {
+        let id: UUID
+        let cells: Set<GridPoint>
+    }
+    private(set) var clearBurst: ClearBurst?
+
+    /// Kawaii faces on isolated squares, refreshed after every board change.
+    private(set) var faces: [FaceSpot] = []
+    private var faceSalt = Int.random(in: 0..<10_000)
+
+    // Assist waves: placements since the last full board clear, and whether
+    // the dealer is currently in a sweep wave (dealing hands that drive the
+    // board toward empty). See `refillTray()`.
+    private var movesSinceSweep = 0
+    private var sweepWave = false
 
     var currentPuzzleLevel: PuzzleLevel { PuzzleLevels.level(at: puzzleLevelIndex) }
     var puzzleTarget: Int { currentPuzzleLevel.targetLines }
@@ -160,6 +203,9 @@ final class GameState {
     /// otherwise the mode's default. `nil` for untimed modes.
     private var effectiveTimeLimit: Int? { customTimeLimit ?? mode.timeLimit }
 
+    /// Full clock length for the timer ring. `nil` for untimed modes.
+    var timeLimitTotal: Int? { effectiveTimeLimit }
+
     /// Switch modes from the in-game switcher. Each mode keeps its own
     /// in-progress game, so switching never destroys the one you left.
     func start(mode newMode: GameMode) {
@@ -218,6 +264,12 @@ final class GameState {
         bombDetonated = false
         blast = nil
         blastTask?.cancel()
+        clearBurst = nil
+        boardClearEvent = nil
+        boardClearTask?.cancel()
+        faceSalt = Int.random(in: 0..<10_000)
+        movesSinceSweep = 0
+        sweepWave = false
 
         switch m {
         case .daily:
@@ -236,6 +288,7 @@ final class GameState {
         }
 
         refillTray()
+        refreshFaces()
         save()
         if effectiveTimeLimit != nil { startTimer() }
     }
@@ -259,6 +312,7 @@ final class GameState {
 
         let result = board.place(piece, at: origin)
         tray[trayIndex] = nil
+        movesSinceSweep += 1
 
         streak = result.clearedLineCount > 0 ? streak + 1 : 0
         let gained = Scoring.points(
@@ -275,11 +329,24 @@ final class GameState {
 
         if result.clearedLineCount > 0 {
             Feedback.lineClear(result.clearedLineCount)
-            scorePop = ScorePop(id: UUID(), points: gained, lines: result.clearedLineCount)
+            scorePop = ScorePop(id: UUID(), points: gained, lines: result.clearedLineCount, streak: streak)
+            clearBurst = ClearBurst(id: UUID(), cells: result.clearedCells)
             flashCleared(result.clearedCells)
+            if board.isEmpty {
+                movesSinceSweep = 0
+                sweepWave = false
+                score += Scoring.boardClearBonus
+                if score > best {
+                    best = score
+                    isNewBest = true
+                    persistBest()
+                }
+                advanceTheme()
+            }
         } else {
             Feedback.place()
         }
+        refreshFaces()
 
         if mode == .puzzle {
             puzzleMovesUsed += 1
@@ -317,7 +384,10 @@ final class GameState {
             withAnimation(.easeOut(duration: 0.3)) {
                 self.clearFlash = []
             }
-            try? await Task.sleep(for: .milliseconds(800))
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            self.clearBurst = nil
+            try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.25)) {
                 self.scorePop = nil
@@ -325,8 +395,149 @@ final class GameState {
         }
     }
 
+    // MARK: - Theme rotation & kawaii faces
+
+    /// The board was swept clean: move to the next theme and let the view
+    /// throw its full-screen party.
+    private func advanceTheme() {
+        themeIndex = (themeIndex + 1) % ThemeCatalog.all.count
+        UserDefaults.standard.set(themeIndex, forKey: SettingsKey.themeIndex)
+        Feedback.boardClear()
+        boardClearEvent = BoardClearEvent(id: UUID(), themeName: theme.name, charm: theme.charm)
+        boardClearTask?.cancel()
+        boardClearTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(2_100))
+            guard let self, !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.4)) { self.boardClearEvent = nil }
+        }
+    }
+
+    private func refreshFaces() {
+        let excluded = Set(bombs.keys)
+        let spots = FaceFinder.spots(in: board, excluding: excluded, salt: faceSalt)
+        if spots != faces {
+            withAnimation(.spring(duration: 0.4, bounce: 0.5)) { faces = spots }
+        }
+    }
+
     private func refillTray() {
+        guard mode != .puzzle else {
+            tray = (0..<3).map { _ in ShapeCatalog.randomPiece(using: &rng) }
+            return
+        }
+
+        // The dealer works in waves. Normal play deals mostly-random hands
+        // with a strong bias toward useful pieces. Once the board has gone
+        // too long without a full sweep, a "sweep wave" kicks in: every hand
+        // is dealt greedily — each piece chosen (on a simulated board) to
+        // walk the board down toward empty — until the player clears it and
+        // the wave resets. Higher scores wait longer between waves, so the
+        // game gets harder, but a wave always comes.
+        if movesSinceSweep >= sweepWaveThreshold { sweepWave = true }
+
+        if sweepWave {
+            tray = sweepHand()
+            return
+        }
+
         tray = (0..<3).map { _ in ShapeCatalog.randomPiece(using: &rng) }
+        let strength = assistChance()
+        if Double.random(in: 0..<1, using: &rng) < strength,
+           let helper = bestMove(on: board)?.piece {
+            tray[Int.random(in: 0..<3, using: &rng)] = helper
+        }
+        // Early on, often slip in a second useful piece as well.
+        if Double.random(in: 0..<1, using: &rng) < strength * 0.6,
+           let helper = bestMove(on: board)?.piece {
+            tray[Int.random(in: 0..<3, using: &rng)] = helper
+        }
+    }
+
+    /// How often the dealer helps between waves: near-certain at the start of
+    /// a run, easing to about half by 200k points and staying there.
+    private func assistChance() -> Double {
+        let fade = max(0.0, 1.0 - Double(score) / 200_000)
+        return 0.45 + 0.5 * fade
+    }
+
+    /// Placements without a full board clear before the next sweep wave:
+    /// quick early (about 8 moves), stretching out as the score climbs.
+    private var sweepWaveThreshold: Int {
+        8 + min(17, score / 8_000)
+    }
+
+    /// A whole hand dealt to sweep the board: each piece is picked greedily
+    /// against a simulated board that assumes the previous picks get played
+    /// at their best spots.
+    private func sweepHand() -> [Piece?] {
+        var sim = board
+        var hand: [Piece] = []
+        for _ in 0..<3 {
+            guard let move = bestMove(on: sim) else { break }
+            sim.place(move.piece, at: move.origin)
+            hand.append(move.piece)
+        }
+        while hand.count < 3 {
+            hand.append(ShapeCatalog.randomPiece(using: &rng))
+        }
+        return hand
+    }
+
+    /// The most helpful piece + placement on the given board. Emptying the
+    /// board trumps everything; then clearing more cells while leaving fewer
+    /// behind; a piece that merely sets up a nearly-full line still beats a
+    /// random deal.
+    private func bestMove(on b: Board) -> (piece: Piece, origin: GridPoint)? {
+        var best: (piece: Piece, origin: GridPoint)?
+        var bestValue = Int.min
+        for entry in ShapeCatalog.entries.shuffled(using: &rng) {
+            let candidate = Piece(
+                id: UUID(),
+                cells: entry.cells,
+                color: BlockColor.allCases.randomElement(using: &rng) ?? .sky
+            )
+            for r in 0...(Board.size - candidate.rows) {
+                for c in 0...(Board.size - candidate.cols) {
+                    let origin = GridPoint(r: r, c: c)
+                    guard b.canPlace(candidate, at: origin) else { continue }
+                    var trial = b
+                    let result = trial.place(candidate, at: origin)
+                    let remaining = trial.cells.compactMap { $0 }.count
+                    // "Fewest blocks left behind" dominates everything: that is
+                    // what actually walks a board down to empty (validated in
+                    // simulation — ~15 placements per full sweep).
+                    var value: Int
+                    if trial.isEmpty {
+                        value = 1_000_000
+                    } else if result.clearedLineCount > 0 {
+                        value = 100_000 - remaining * 1_000 + result.clearedCells.count
+                    } else {
+                        // No clear available: smallest piece, stacked toward
+                        // the fullest line so the next deal can finish it.
+                        value = -remaining * 1_000 + fullestLineCount(trial) * 10
+                    }
+                    if value > bestValue {
+                        bestValue = value
+                        best = (candidate, origin)
+                    }
+                }
+            }
+        }
+        return best
+    }
+
+    /// Cells filled in the fullest single row or column.
+    private func fullestLineCount(_ b: Board) -> Int {
+        var bestLine = 0
+        for i in 0..<Board.size {
+            var row = 0, col = 0
+            for j in 0..<Board.size {
+                if b[GridPoint(r: i, c: j)] != nil { row += 1 }
+                if b[GridPoint(r: j, c: i)] != nil { col += 1 }
+            }
+            bestLine = max(bestLine, row, col)
+        }
+        return bestLine
     }
 
     // MARK: - Bomb Blitz
@@ -481,6 +692,8 @@ final class GameState {
         var puzzleLinesCleared: Int?
         var bombs: [GridPoint: Int]?
         var bombMoveCount: Int?
+        var movesSinceSweep: Int?
+        var sweepWave: Bool?
     }
 
     private func save() {
@@ -498,7 +711,9 @@ final class GameState {
             puzzleMovesUsed: mode == .puzzle ? puzzleMovesUsed : nil,
             puzzleLinesCleared: mode == .puzzle ? puzzleLinesCleared : nil,
             bombs: mode == .bombBlitz ? bombs : nil,
-            bombMoveCount: mode == .bombBlitz ? bombMoveCount : nil
+            bombMoveCount: mode == .bombBlitz ? bombMoveCount : nil,
+            movesSinceSweep: movesSinceSweep,
+            sweepWave: sweepWave
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             UserDefaults.standard.set(data, forKey: Self.snapshotKey(playerID, mode))
@@ -527,6 +742,8 @@ final class GameState {
         }
         bombs = snapshot.bombs ?? [:]
         bombMoveCount = snapshot.bombMoveCount ?? 0
+        movesSinceSweep = snapshot.movesSinceSweep ?? 0
+        sweepWave = snapshot.sweepWave ?? false
         score = snapshot.score
         streak = snapshot.streak
         timeRemaining = snapshot.timeRemaining
@@ -538,6 +755,7 @@ final class GameState {
         }
 
         isGameOver = false
+        refreshFaces()
         checkGameOver()
         if m.timeLimit != nil, !isGameOver {
             if timeRemaining <= 0 {
