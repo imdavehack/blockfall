@@ -44,6 +44,11 @@ FIVE WAYS TO PLAY
 - Puzzle: clear a pre-stacked board within a set number of moves.
 - Bomb Blitz: defuse the bomb blocks before their countdown hits zero.
 
+A GAME THAT KEEPS CHANGING
+- 42 tile themes: wooden blocks, watermelon, fairy bread, mermaid scales, bunnies, and dozens more. Sweep the board completely clear and it hops to the next theme — or pick your favourite in Settings.
+- Kawaii faces: leave a lone square of blocks on the board and it grows a cute blinking face. Our daughters' favourite feature; there are 20 faces to discover.
+- Combo banners, rainbow streaks, flying tile pieces, and a confetti party on every full board clear.
+
 MADE FOR SHARING
 - Player profiles: everyone gets their own name, emoji, colour, and high scores, so the kids' runs never overwrite yours.
 - Pass-and-play Tournament: pick the players, choose a mode, and take turns on one device. Play round after round, scores carry over, and the highest total wins.
@@ -54,6 +59,20 @@ QUIET BY DESIGN
 - No sign-in and no internet, so your scores and profiles never leave your device.
 
 Just blocks, a board, and a few minutes to unwind. Enjoy.
+```
+
+## What's New (for version 1.1)
+```
+The big-variety update — designed with our kids, for yours.
+
+- 42 tile themes! Wood, watermelon, fairy bread, mermaid scales, bunnies and more. Sweep the board completely clear and it hops to the next theme. Pick a favourite any time in Settings.
+- Kawaii faces: leave a lone square of blocks on the board and it grows a cute blinking face. There are 20 to discover.
+- Bigger celebrations: combo banners, flying tile pieces, rainbow streaks, and a confetti party on every board clear.
+- A friendlier deal: when a full clear is overdue, the game quietly deals you the pieces to get there.
+- Tournament: a short lockout after each turn so the next player can't start by accident.
+- Fresh app icon, bigger scores, and a bolder countdown timer.
+
+Still no ads, no tracking, no internet. Enjoy!
 ```
 
 ## What's New (for version 1.0)
@@ -118,14 +137,14 @@ Resubmission note: the app and its on-device name have been renamed to "Octofill
 ---
 
 ## Screenshots
-iPhone-only app, so **no iPad screenshots are required.** This listing's slot accepts the **6.5" size: 1242 × 2688** (or 1284 × 2778). Already uploaded from `~/Desktop/blockfall-screenshots/6.5-inch-ordered/`.
+iPhone-only app, so **no iPad screenshots are required.**
 
-Up to 10 per size. Suggested shot list (you mentioned you already captured these):
-1. Mid-game with a multi-line clear / streak showing
-2. The mode picker (all five modes)
-3. Bomb Blitz in progress
-4. Tournament standings / results screen
-5. Player profiles screen
-6. A Puzzle level
+**v1.1 set:** `app-store/screenshots-6.9/` — six shots at **1320 × 2868** (iPhone 16 Pro Max simulator, fits the 6.9" slot). Upload in filename order:
+1. `01-combo-board-clear-brick-wall.png` — combo + BOARD CLEAR + rainbow border + timer ring, Brick Wall theme
+2. `02-crystal-glass-three-lines.png` — 3-line clear in Crystal Glass with the ice charm
+3. `03-board-clear-stone-ruins.png` — confetti board clear announcing Stone Ruins
+4. `04-jelly-wobble-board-clear.png` — pink Jelly Wobble board clear
+5. `05-tournament-handoff-lockout.png` — pass-the-phone handoff with the new lockout countdown
+6. `06-tournament-setup.png` — tournament setup (players + modes)
 
-> Tip: if your existing shots were taken on the iPhone 12 simulator (6.1", 1170×2532), they may not fit the required slot. Re-capture on a 6.7"/6.9" simulator if App Store Connect rejects the size.
+> The v1.0 6.5" set stays live for older display sizes; App Store Connect scales the 6.9" set down for everything unless you replace the 6.5" slot too.
