@@ -8,16 +8,17 @@ A calm, ad-free block-puzzle game for iOS, open source. Published on the App Sto
 
 [![Download on the App Store](https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg)](https://apps.apple.com/app/id6779959077)
 
-> **📱 Pending App Store review.** [Octofill](https://apps.apple.com/app/id6779959077) has been submitted and is awaiting approval; the link above goes live the moment it's approved. **Can't wait?** Build and self-install it today: run it in the [iOS Simulator](#run-in-the-simulator), or [put it on your own iPhone](#no-paid-membership) straight from Xcode (a free Apple ID works).
-
 <p align="center">
-  <img src="docs/screenshots/01-bomb-blitz.png" width="23%" alt="Bomb Blitz mode">
-  <img src="docs/screenshots/02-five-modes.png" width="23%" alt="Five game modes">
-  <img src="docs/screenshots/03-tournament.png" width="23%" alt="Pass-and-play tournament">
-  <img src="docs/screenshots/04-profiles.png" width="23%" alt="Player profiles">
+  <img src="docs/screenshots/01-board-clear.png" width="19%" alt="Board clear celebration in the Brick Wall theme">
+  <img src="docs/screenshots/02-kawaii-face.png" width="19%" alt="Kawaii face on an isolated square">
+  <img src="docs/screenshots/03-jelly-wobble.png" width="19%" alt="Jelly Wobble theme board clear">
+  <img src="docs/screenshots/04-game-modes.png" width="19%" alt="Five game modes">
+  <img src="docs/screenshots/05-tournament.png" width="19%" alt="Pass-and-play tournament results">
 </p>
 
 A block-puzzle game for iOS. Drag pieces from the tray onto the 8x8 board; complete rows or columns to clear them. Clearing multiple lines at once scores more, and consecutive clearing moves build a streak multiplier. The run ends when none of the remaining pieces fit.
+
+Sweep the board completely clear and the game hops to the next of **42 tile themes** — wood, watermelon, fairy bread, mermaid scales, bunnies, and more — with a confetti celebration to match. Leave a lone square of blocks anywhere and it grows one of **20 kawaii faces** (our daughters' favourite feature).
 
 Modes: Classic, Time Attack, Daily Challenge, Puzzle, and Bomb Blitz. A pass-and-play **Tournament** mode lets a group take turns on one device — pick the players, choose a game (defaults to Time Attack with a configurable round time), and the highest score wins.
 
@@ -32,7 +33,10 @@ Original implementation: all code, artwork, and the icon are generated for this 
 - `Blockfall/GameState.swift` - observable game state, persistence, haptics triggers
 - `Blockfall/GameView.swift` - board, drag-and-drop, tray, score, game-over UI
 - `Blockfall/Tournament.swift` / `Blockfall/TournamentViews.swift` - pass-and-play tournament: setup, turn handoff, standings
-- `Blockfall/Theme.swift` - colours and block/piece rendering
+- `Blockfall/Theme.swift` - app chrome colours and block/piece rendering
+- `Blockfall/TileThemes.swift` - the 42 procedural tile themes (all pure SwiftUI, no image assets)
+- `Blockfall/KawaiiFaces.swift` - isolated-square detection and the 20 face varieties
+- `Blockfall/Celebrations.swift` - combo banners, clear-burst particles, board-clear confetti, panic timer
 - `tools/make-icon.swift` - regenerates the app icon (`swift tools/make-icon.swift <out.png>`)
 - `tools/engine-check.swift` - engine sanity checks (`cp tools/engine-check.swift /tmp/ec/main.swift && swiftc Blockfall/GameEngine.swift /tmp/ec/main.swift -o /tmp/engine-check && /tmp/engine-check`)
 
