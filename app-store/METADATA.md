@@ -139,12 +139,17 @@ Resubmission note: the app and its on-device name have been renamed to "Octofill
 ## Screenshots
 iPhone-only app, so **no iPad screenshots are required.**
 
-**v1.1 set:** `app-store/screenshots-6.9/` — six shots at **1320 × 2868** (iPhone 16 Pro Max simulator, fits the 6.9" slot). Upload in filename order:
-1. `01-combo-board-clear-brick-wall.png` — combo + BOARD CLEAR + rainbow border + timer ring, Brick Wall theme
-2. `02-crystal-glass-three-lines.png` — 3-line clear in Crystal Glass with the ice charm
-3. `03-board-clear-stone-ruins.png` — confetti board clear announcing Stone Ruins
-4. `04-jelly-wobble-board-clear.png` — pink Jelly Wobble board clear
-5. `05-tournament-handoff-lockout.png` — pass-the-phone handoff with the new lockout countdown
-6. `06-tournament-setup.png` — tournament setup (players + modes)
+**v1.1 set:** ten shots, in filename order:
+- **`app-store/screenshots-6.5/`** — **1284 × 2778**, for this listing's 6.5" slot (App Store Connect rejected 1320 × 2868 here). This is the set to upload.
+- `app-store/screenshots-6.9/` — the same shots at the native 1320 × 2868 capture size (iPhone 16 Pro Max simulator), kept in case the listing ever gains a 6.9" slot.
 
-> The v1.0 6.5" set stays live for older display sizes; App Store Connect scales the 6.9" set down for everything unless you replace the 6.5" slot too.
+1. `01-combo-board-clear-brick-wall.png` — combo + BOARD CLEAR + rainbow border + timer ring, Brick Wall theme
+2. `02-kawaii-face.png` — a lone 3×3 square wearing its kawaii face, Crystal Glass theme
+3. `03-crystal-glass-three-lines.png` — 3-line clear in Crystal Glass with the ice charm
+4. `04-board-clear-stone-ruins.png` — confetti board clear announcing Stone Ruins
+5. `05-jelly-wobble-board-clear.png` — pink Jelly Wobble board clear
+6. `06-kawaii-face-mid-game.png` — kawaii face amid a busy board
+7. `07-tournament-results.png` — round results with the winner crowned
+8. `08-tournament-handoff-lockout.png` — pass-the-phone handoff with the new lockout countdown
+9. `09-tournament-setup.png` — tournament setup (players + modes)
+10. `10-game-modes.png` — the five-mode picker over a live board (with a winking face)
